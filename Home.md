@@ -29,4 +29,4 @@ wasmgrant port.wim storage.write
 
 Until those grants, the panels still show and the sensitive payloads stay redacted.
 
-`port.elvui` and `port.wim` load the real Lua addons. Declare `lua.full` and call `lua_exec`, `lua_load`, or `lua_load_addon`. Drop `ElvUI.toc` into the package, or install `Interface/AddOns/ElvUI` and `Interface/AddOns/WIM`.
+`port.elvui` and `port.wim` are Rust. `lua::call` and `lua::method` invoke any 3.3.5 API. Declare `lua.full`.
