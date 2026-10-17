@@ -7,6 +7,7 @@
 - [Fonts](Fonts)
 - [Performance](Performance)
 - [Platforms](Platforms)
+- [Surfaces](Surfaces)
 
 **WASM addons**
 
