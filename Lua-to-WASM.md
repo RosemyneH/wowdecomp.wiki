@@ -221,24 +221,24 @@ pub extern "C" fn wow_on_update() -> i32 { refresh() }
 
 A whisper reply, once `chat.send` is granted, is `confirm::chat_send(7, who, text)`. The player still has to accept the dialog (about 750 ms before Y or Enter works; N or Escape denies). History that must survive a reload goes through `storage::set_str(storage::Scope::Character, key, text)`.
 
-## Showing ElvUI and WIM
+## Showing ElvUI, Details, and WIM
 
-This tree ships clean-room ports. They are not the upstream Lua addons and they do not contain that source.
+ElvUI and Details each live in their own `Interface/WasmAddOns/<Name>` folder, the original tree plus a wasm manifest. WIM is the Rust whisper port.
 
 | Port | Path | Id | What it draws |
 |---|---|---|---|
-| ElvUI | `Addons/Wasm/ports/elvui` | `port.elvui` | Player, target, target-of-target, focus, party, and a top data bar |
 | WIM | `Addons/Wasm/ports/wim` | `port.wim` | Per-person whisper windows, saved history, enter to send, escape to hide |
 
+Nothing is copied into `Interface/AddOns`. ElvUI’s settings window is the `ElvUI_OptionsUI` package (`/ec`). Details is Bunny67’s WotLK tree, plugins included, each in its own folder.
+
 ```text
-wasmgrant port.elvui units.read
 wasmgrant port.wim chat.read
 wasmgrant port.wim chat.send
 wasmgrant port.wim storage.read
 wasmgrant port.wim storage.write
 ```
 
-Without `units.read`, the ElvUI frames still show and the numbers stay empty. Without `chat.read`, WIM still loads and whisper text stays redacted. `chat.send` only queues the confirm dialog. Storage grants are what let WIM keep history on the character.
+Without `chat.read`, WIM still loads and whisper text stays redacted. `chat.send` only queues the confirm dialog. Storage grants are what let WIM keep history on the character.
 
 ## Full Lua from Rust
 
@@ -261,7 +261,15 @@ let _ = lua::call("SendChatMessage", &[
 
 `lua::call(name, args)` invokes any global (`CreateFrame`, `UnitName`, `GetSpellInfo`, `CastSpellByName`, …). `lua::method(handle, name, args)` invokes a method on a frame or other object the client returned. `Val` is `Nil`, `Bool`, `Num`, `Str`, `Obj`, or `Map` for the tables those APIs take (`SetBackdrop`). `lua::bind(frame, "OnEnterPressed")` delivers `WASM_UI` back into `on_event` with the script name and the object handle.
 
-`port.elvui` and `port.wim` are Rust addons on this path. They call the client’s real widget and unit functions. They do not ship or execute Lua source.
+`port.wim` is a Rust addon on this path. It calls the client’s real widget and unit functions. It does not ship or execute Lua source. ElvUI and Details stay the original Lua trees, staged under `Interface/WasmAddOns` with a wasm package stub. Their UI still loads from the TOC.
+
+## AwesomeWotLK
+
+`awesome.api` is a separate grant. Declare it, then `wasmgrant <id> awesome.api`. Guests call `wow_addon_sdk::awesome` (`awesome_call` on the host). The call list is the AwesomeWotLK surface: nameplates, text to speech, unit flags, transmog, spell cooldown, instant item info, window flash, clipboard, interact, and the AwesomeWotLK CVars. Tables come back as maps. A nameplate frame comes back as `nameplateN`. Anything outside that list returns `-10`.
+
+`GetCVar` and `SetCVar` through this grant only accept the AwesomeWotLK CVar names. `MSDFMode`, `cameraIndirectAlpha`, `nameplateExtendWorldFrameHeight`, and the nameplate speed CVars store a value. `cameraFov` applies after it is changed. `cameraIndirectVisibility` lets the camera pass through world objects. `/cast [@cursor]` and `[@playerlocation]` finish a ground-targeted spell on the terrain under the mouse, or at the player's feet.
+
+Owner GUIDs leave the host only through this grant. Unit snapshots still omit them. `port.awesome` flashes the window on a whisper and edits the CVars from a panel. It does not need `lua.full`.
 
 ## Intentionally not Lua
 
@@ -270,4 +278,4 @@ let _ = lua::call("SendChatMessage", &[
 - No WASI, no files, no sockets. Imports outside module `wow` are rejected.
 - No widget XML and no inherited templates. Refresh is `wow_on_update` at about 5 Hz, or an event you subscribed to.
 - Texture paths are restricted to `Interface\`. The font file is chosen by the host.
-- Unit GUIDs never leave the host.
+- Unit snapshots omit GUIDs. `awesome.api` is the grant that can return an owner GUID or a nameplate token.

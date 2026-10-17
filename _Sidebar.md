@@ -1,6 +1,15 @@
-**WASM**
+**Project**
 
 - [Home](Home)
+- [Graphics](Graphics)
+- [World](World)
+- [AwesomeWotLK](AwesomeWotLK)
+- [Fonts](Fonts)
+- [Performance](Performance)
+- [Platforms](Platforms)
+
+**WASM addons**
+
 - [Writing addons](Writing-Addons)
 - [Lua to WASM](Lua-to-WASM)
 - [Architecture](Architecture)

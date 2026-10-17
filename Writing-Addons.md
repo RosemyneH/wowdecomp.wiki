@@ -1,6 +1,6 @@
 # Writing WASM addons
 
-Sandboxed `wasm32` packages for the wowdecomp 3.3.5a client. The longer Lua dictionary is [Lua to WASM](Lua-to-WASM). Host layout is [Architecture](Architecture).
+Sandboxed `wasm32` packages for the wowdecomp 3.3.5a client. The longer Lua dictionary is [Lua to WASM](Lua-to-WASM). Host layout is [Architecture](Architecture). The rest of the fork — Vulkan, the long view, AwesomeWotLK — is the [project overview](Home). The same pages are on the [GitHub wiki](https://github.com/RosemyneH/wowdecomp/wiki).
 
 ## Build
 
@@ -25,7 +25,7 @@ MyAddon/
 └── LICENSE        # optional; addon.sig is detected but not verified yet
 ```
 
-Copy the folder into `Interface/WasmAddOns/` in the client directory. The host also accepts a top-level `WasmAddOns/` if `Interface/WasmAddOns` is absent.
+Copy the folder into `Interface/WasmAddOns/` in the client directory. The host also accepts a top-level `WasmAddOns/` if `Interface/WasmAddOns` is absent. Each package is also an entry in the addon list: `DisableAddOn`, the character screen checkbox, and `AddOns.txt` stop it the same way they stop any other addon.
 
 ```toml
 [addon]
@@ -64,7 +64,7 @@ wasmdeny <addon-id> <permission>
 
 ## Full Lua from Rust
 
-Declare `lua.full = true`. Addons stay Rust. `wow_addon_sdk::lua::call` and `lua::method` invoke any 3.3.5 global or widget method. `Val::Map` is how you pass a Lua table. `lua::bind` sends `OnClick` / `OnEnterPressed` back as `WASM_UI`. The guide is [docs/lua-wasm.md](../../docs/lua-wasm.md).
+Declare `lua.full = true`. Addons stay Rust. `wow_addon_sdk::lua::call` and `lua::method` invoke any 3.3.5 global or widget method. `Val::Map` is how you pass a Lua table. `lua::bind` sends `OnClick` / `OnEnterPressed` back as `WASM_UI`. The guide is [Lua to WASM](Lua-to-WASM).
 
 ## Ports
 
@@ -74,8 +74,10 @@ Clean-room layouts, not the upstream Lua addons:
 |---|---|---|---|
 | Unit frames | `examples/unit-frames` | `example.unit-frames` | Player, target, and party bars |
 | Whisper list | `examples/whisper-window` | `example.whisper-window` | One whisper log |
-| ElvUI | `ports/elvui` | `port.elvui` | Rust unit frames built with `CreateFrame`, `UnitHealth`, and `UnitName` |
 | WIM | `ports/wim` | `port.wim` | Rust whisper windows. Enter calls `SendChatMessage` |
+| Awesome | `ports/awesome` | `port.awesome` | Nameplates, TTS, window flash, and the AwesomeWotLK CVars |
+
+The play client keeps **ElvUI** and **Details** as their own `Interface/WasmAddOns/<Name>` folders. Those folders are the original addon trees plus a wasm manifest. `addon.wasm` in that folder is only a package stub; the UI is still the original TOC. `/ec` is ElvUI’s options. `/details` is the meter. `Tools/dev-station.sh` stages those folders on `scope`.
 
 ```text
 wasmgrant port.wim chat.read
